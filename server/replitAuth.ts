@@ -75,10 +75,19 @@ export async function setupAuth(app: Express) {
 
   // Google OAuth Strategy
   if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+    // Get the callback URL based on environment
+    const getCallbackURL = () => {
+      if (process.env.REPLIT_DOMAINS) {
+        const domain = process.env.REPLIT_DOMAINS.split(',')[0];
+        return `https://${domain}/api/auth/google/callback`;
+      }
+      return "/api/auth/google/callback";
+    };
+
     passport.use(new GoogleStrategy({
       clientID: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-      callbackURL: "/api/auth/google/callback"
+      callbackURL: getCallbackURL()
     }, async (accessToken, refreshToken, profile, done) => {
       try {
         // Create or update user from Google profile
