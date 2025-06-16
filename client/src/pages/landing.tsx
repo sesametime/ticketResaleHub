@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Ticket, Users, MessageCircle, Shield } from "lucide-react";
+import { Link } from "wouter";
 
 export default function Landing() {
   return (
