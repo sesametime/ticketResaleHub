@@ -1,6 +1,8 @@
 import * as client from "openid-client";
 import { Strategy, type VerifyFunction } from "openid-client/passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
+import { Strategy as LocalStrategy } from "passport-local";
+import bcrypt from "bcryptjs";
 
 import passport from "passport";
 import session from "express-session";
@@ -73,6 +75,42 @@ export async function setupAuth(app: Express) {
   app.use(passport.initialize());
   app.use(passport.session());
 
+  // Local Strategy (email/password)
+  passport.use(new LocalStrategy({
+    usernameField: 'email',
+    passwordField: 'password'
+  }, async (email, password, done) => {
+    try {
+      const user = await storage.getUserByEmail(email);
+      if (!user || !user.password) {
+        return done(null, false, { message: 'Email o contraseña incorrectos' });
+      }
+
+      const isValidPassword = await bcrypt.compare(password, user.password);
+      if (!isValidPassword) {
+        return done(null, false, { message: 'Email o contraseña incorrectos' });
+      }
+
+      // Create session data similar to other auth methods
+      const sessionUser = {
+        claims: {
+          sub: user.id,
+          email: user.email,
+          first_name: user.firstName,
+          last_name: user.lastName,
+          profile_image_url: user.profileImageUrl,
+          exp: Math.floor(Date.now() / 1000) + 86400, // 24 hours
+        },
+        access_token: 'local-auth',
+        expires_at: Math.floor(Date.now() / 1000) + 86400,
+      };
+
+      return done(null, sessionUser);
+    } catch (error) {
+      return done(error, false);
+    }
+  }));
+
   // Google OAuth Strategy
   if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
     // Get the callback URL based on environment
@@ -97,6 +135,7 @@ export async function setupAuth(app: Express) {
           firstName: profile.name?.givenName,
           lastName: profile.name?.familyName,
           profileImageUrl: profile.photos?.[0]?.value,
+          authProvider: 'google',
         });
         
         // Create session data similar to Replit Auth
@@ -174,6 +213,63 @@ export async function setupAuth(app: Express) {
     passport.authenticate(`replitauth:${req.hostname}`, {
       successReturnToOrRedirect: "/",
       failureRedirect: "/api/login",
+    })(req, res, next);
+  });
+
+  // Local auth routes
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const { email, password, firstName, lastName, phone } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ message: "Email y contraseña son requeridos" });
+      }
+
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser) {
+        return res.status(400).json({ message: "Ya existe un usuario con este email" });
+      }
+
+      // Hash password
+      const hashedPassword = await bcrypt.hash(password, 10);
+      
+      // Generate unique ID for local users
+      const userId = `local-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+
+      // Create user
+      const user = await storage.createUser({
+        id: userId,
+        email,
+        password: hashedPassword,
+        firstName,
+        lastName,
+        phone,
+        authProvider: 'local',
+      });
+
+      res.json({ message: "Usuario registrado exitosamente" });
+    } catch (error) {
+      console.error("Registration error:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
+  app.post("/api/auth/login", (req, res, next) => {
+    passport.authenticate('local', (err: any, user: any, info: any) => {
+      if (err) {
+        return res.status(500).json({ message: "Error interno del servidor" });
+      }
+      if (!user) {
+        return res.status(401).json({ message: info?.message || "Credenciales inválidas" });
+      }
+      
+      req.logIn(user, (err) => {
+        if (err) {
+          return res.status(500).json({ message: "Error al iniciar sesión" });
+        }
+        return res.json({ message: "Sesión iniciada exitosamente" });
+      });
     })(req, res, next);
   });
 
