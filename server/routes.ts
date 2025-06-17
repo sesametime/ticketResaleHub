@@ -293,13 +293,7 @@ async function matchBuyerWithSellers(buyRequest: any, storage: any, chatClients:
     await storage.updateQueuePositions(buyRequest.eventId, 'sell');
     await storage.updateQueuePositions(buyRequest.eventId, 'buy');
 
-    // Send system message
-    await storage.sendMessage({
-      chatId: chat.id,
-      senderId: 'system',
-      content: `Chat created - ${exactMatch.user.firstName || 'Seller'} has ${exactMatch.ticketCount} ticket(s) available`,
-      messageType: 'system',
-    });
+    // Chat created successfully - no system message needed
 
     return;
   }
@@ -347,13 +341,6 @@ async function matchBuyerWithSellers(buyRequest: any, storage: any, chatClients:
     await storage.updateQueuePositions(buyRequest.eventId, 'sell');
     await storage.updateQueuePositions(buyRequest.eventId, 'buy');
 
-    // Send system message
-    const sellerNames = selectedSellers.map(s => s.user.firstName || 'Seller').join(', ');
-    await storage.sendMessage({
-      chatId: chat.id,
-      senderId: 'system',
-      content: `Group chat created - ${buyRequest.ticketCount} ticket(s) needed from: ${sellerNames}`,
-      messageType: 'system',
-    });
+    // Chat created successfully - no system message needed
   }
 }
