@@ -27,12 +27,25 @@ export default function Home() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedEvent, setSelectedEvent] = useState<EventWithCounts | null>(null);
   const [selectedChat, setSelectedChat] = useState<ChatWithDetails | null>(null);
+  const [activeSection, setActiveSection] = useState("events");
   const [modals, setModals] = useState({
     createEvent: false,
     sellTicket: false,
     buyTicket: false,
     chat: false,
   });
+
+  // Handle URL hash changes for navigation
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash.replace('#', '') || 'events';
+      setActiveSection(hash);
+    };
+
+    handleHashChange();
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -113,12 +126,27 @@ export default function Home() {
             </div>
             
             <nav className="hidden md:flex items-center space-x-6">
-              <a href="#events" className="text-gray-700 hover:text-primary transition-colors">Eventos</a>
-              <a href="#my-tickets" className="text-gray-700 hover:text-primary transition-colors">Mis Entradas</a>
-              <a href="#waiting-lists" className="text-gray-700 hover:text-primary transition-colors">Listas de Espera</a>
+              <a 
+                href="#events" 
+                className={`transition-colors ${activeSection === 'events' ? 'text-primary font-medium' : 'text-gray-700 hover:text-primary'}`}
+              >
+                Eventos
+              </a>
+              <a 
+                href="#my-tickets" 
+                className={`transition-colors ${activeSection === 'my-tickets' ? 'text-primary font-medium' : 'text-gray-700 hover:text-primary'}`}
+              >
+                Mis Entradas
+              </a>
+              <a 
+                href="#waiting-lists" 
+                className={`transition-colors ${activeSection === 'waiting-lists' ? 'text-primary font-medium' : 'text-gray-700 hover:text-primary'}`}
+              >
+                Listas de Espera
+              </a>
               <button 
                 onClick={() => window.location.hash = '#chats'}
-                className="text-gray-700 hover:text-primary transition-colors relative"
+                className={`transition-colors relative ${activeSection === 'chats' ? 'text-primary font-medium' : 'text-gray-700 hover:text-primary'}`}
               >
                 Chats
                 {unreadChatsCount > 0 && (
@@ -164,7 +192,7 @@ export default function Home() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
         {/* Admin Controls */}
-        {user?.isAdmin && (
+        {user?.isAdmin && activeSection === 'events' && (
           <div className="mb-8 bg-blue-50 border-l-4 border-primary p-4 rounded-r-lg">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
@@ -182,7 +210,8 @@ export default function Home() {
           </div>
         )}
 
-        {/* Events Grid */}
+        {/* Events Section */}
+        {activeSection === 'events' && (
         <div className="mb-8">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl font-semibold text-gray-900">Eventos Disponibles</h2>
@@ -226,8 +255,70 @@ export default function Home() {
             </div>
           )}
         </div>
+        )}
 
-        {/* User Waiting Lists Dashboard */}
+        {/* My Tickets Section */}
+        {activeSection === 'my-tickets' && (
+        <div className="mb-8">
+          <h2 className="text-2xl font-semibold text-gray-900 mb-6">Mis Entradas</h2>
+          
+          {/* Active Tickets */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Entradas Compradas</h3>
+            <div className="space-y-4">
+              {userChats?.filter(chat => chat.isCompleted).length ? (
+                userChats.filter(chat => chat.isCompleted).map((chat) => (
+                  <div key={chat.id} className="border border-gray-200 rounded-lg p-4">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <h4 className="font-medium text-gray-900">{chat.event.title}</h4>
+                        <p className="text-sm text-gray-600">{chat.event.venue}</p>
+                        <p className="text-sm text-gray-600">{new Date(chat.event.date).toLocaleDateString('es-ES')}</p>
+                        <p className="text-sm text-primary font-medium">{chat.ticketCount} entrada(s)</p>
+                      </div>
+                      <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                        Completado
+                      </Badge>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p className="text-gray-500 text-center py-8">No tienes entradas compradas aún.</p>
+              )}
+            </div>
+          </div>
+
+          {/* Transaction History */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Historial de Transacciones</h3>
+            <div className="space-y-4">
+              {userChats?.length ? (
+                userChats.map((chat) => (
+                  <div key={chat.id} className="border border-gray-200 rounded-lg p-4">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <h4 className="font-medium text-gray-900">{chat.event.title}</h4>
+                        <p className="text-sm text-gray-600">{chat.ticketCount} entrada(s)</p>
+                        <p className="text-sm text-gray-600">{new Date(chat.createdAt).toLocaleDateString('es-ES')}</p>
+                      </div>
+                      <Badge variant={chat.isCompleted ? "default" : "secondary"}>
+                        {chat.isCompleted ? 'Completado' : 'En proceso'}
+                      </Badge>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p className="text-gray-500 text-center py-8">No hay transacciones aún.</p>
+              )}
+            </div>
+          </div>
+        </div>
+        )}
+
+        {/* Waiting Lists Section */}
+        {activeSection === 'waiting-lists' && (
+        <div className="mb-8">
+          <h2 className="text-2xl font-semibold text-gray-900 mb-6">Mis Listas de Espera</h2>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
           
           {/* Selling Queue */}
@@ -296,37 +387,45 @@ export default function Home() {
             </div>
           </div>
         </div>
+        </div>
+        )}
 
-        {/* Active Chats */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-semibold text-gray-900 flex items-center">
-              <MessageCircle className="text-primary mr-2" />
-              Chats Activos
-            </h3>
-            <Badge variant="outline" className="bg-gray-100 text-gray-700">
-              {userChats.length} conversaciones
-            </Badge>
-          </div>
+        {/* Chats Section */}
+        {activeSection === 'chats' && (
+        <div className="mb-8">
+          <h2 className="text-2xl font-semibold text-gray-900 mb-6">Mis Chats</h2>
+          
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-lg font-semibold text-gray-900 flex items-center">
+                <MessageCircle className="text-primary mr-2" />
+                Chats Activos
+              </h3>
+              <Badge variant="outline" className="bg-gray-100 text-gray-700">
+                {userChats.length} conversaciones
+              </Badge>
+            </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {userChats.length ? (
-              userChats.map((chat) => (
-                <ChatCard
-                  key={chat.id}
-                  chat={chat}
-                  currentUserId={user?.id || ''}
-                  onClick={() => openModal('chat', undefined, chat)}
-                />
-              ))
-            ) : (
-              <div className="col-span-full text-center py-8 text-gray-500">
-                <MessageCircle className="mx-auto h-12 w-12 mb-2" />
-                <p className="text-sm">No tienes chats activos</p>
-              </div>
-            )}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {userChats.length ? (
+                userChats.map((chat) => (
+                  <ChatCard
+                    key={chat.id}
+                    chat={chat}
+                    currentUserId={user?.id || ''}
+                    onClick={() => openModal('chat', undefined, chat)}
+                  />
+                ))
+              ) : (
+                <div className="col-span-full text-center py-8 text-gray-500">
+                  <MessageCircle className="mx-auto h-12 w-12 mb-2" />
+                  <p className="text-sm">No tienes chats activos</p>
+                </div>
+              )}
+            </div>
           </div>
         </div>
+        )}
 
       </main>
 
