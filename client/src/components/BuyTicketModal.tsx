@@ -17,7 +17,6 @@ import { Clock } from "lucide-react";
 
 const buySchema = z.object({
   ticketCount: z.string().min(1, "Número de entradas requerido"),
-  maxPricePerTicket: z.string().min(1, "Precio máximo requerido"),
   phone: z.string().min(1, "Número de teléfono requerido"),
 });
 
@@ -38,7 +37,6 @@ export default function BuyTicketModal({ open, onClose, event }: BuyTicketModalP
     resolver: zodResolver(buySchema),
     defaultValues: {
       ticketCount: "1",
-      maxPricePerTicket: "",
       phone: user?.phone || "",
     },
   });
@@ -50,7 +48,7 @@ export default function BuyTicketModal({ open, onClose, event }: BuyTicketModalP
       const buyData = {
         eventId: event.id,
         ticketCount: parseInt(data.ticketCount),
-        maxPricePerTicket: parseFloat(data.maxPricePerTicket),
+        maxPricePerTicket: 999999, // Set a high default since no max price is specified
         phone: data.phone,
       };
       
@@ -126,26 +124,6 @@ export default function BuyTicketModal({ open, onClose, event }: BuyTicketModalP
                       <SelectItem value="4">4 entradas</SelectItem>
                     </SelectContent>
                   </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="maxPricePerTicket"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Precio máximo por entrada (€)</FormLabel>
-                  <FormControl>
-                    <Input 
-                      type="number" 
-                      placeholder="300" 
-                      min="1" 
-                      step="0.01"
-                      {...field} 
-                    />
-                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
