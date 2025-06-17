@@ -20,7 +20,6 @@ const eventSchema = z.object({
   venue: z.string().min(1, "El lugar es requerido"),
   date: z.string().min(1, "La fecha es requerida"),
   price: z.string().optional(),
-  totalTickets: z.string().min(1, "El número total de entradas es requerido"),
   imageUrl: z.string().optional(),
 });
 
@@ -45,7 +44,6 @@ export default function CreateEventModal({ open, onClose }: CreateEventModalProp
       venue: "",
       date: "",
       price: "",
-      totalTickets: "",
       imageUrl: "",
     },
   });
@@ -124,8 +122,6 @@ export default function CreateEventModal({ open, onClose }: CreateEventModalProp
         ...data,
         date: new Date(data.date).toISOString(),
         price: data.price ? parseFloat(data.price) : undefined,
-        totalTickets: parseInt(data.totalTickets),
-        availableTickets: 0,
         imageUrl,
       };
       
@@ -290,20 +286,6 @@ export default function CreateEventModal({ open, onClose }: CreateEventModalProp
                   <FormLabel>Precio de referencia (€)</FormLabel>
                   <FormControl>
                     <Input type="number" placeholder="100" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="totalTickets"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Total de entradas del evento</FormLabel>
-                  <FormControl>
-                    <Input type="number" placeholder="1000" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

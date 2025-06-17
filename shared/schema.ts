@@ -49,7 +49,7 @@ export const events = pgTable("events", {
   date: timestamp("date").notNull(),
   imageUrl: varchar("image_url"),
   price: decimal("price", { precision: 10, scale: 2 }),
-  totalTickets: integer("total_tickets").notNull().default(0),
+  totalTickets: integer("total_tickets").notNull().default(999999),
   availableTickets: integer("available_tickets").notNull().default(0),
   createdBy: varchar("created_by").notNull().references(() => users.id),
   createdAt: timestamp("created_at").defaultNow(),
@@ -200,8 +200,8 @@ export const insertEventSchema = createInsertSchema(events).omit({
 }).extend({
   date: z.string().transform((str) => new Date(str)),
   price: z.number().optional(),
-  totalTickets: z.number(),
-  availableTickets: z.number().default(0),
+  totalTickets: z.number().optional().default(999999),
+  availableTickets: z.number().optional().default(0),
 });
 
 export const insertSellQueueSchema = createInsertSchema(sellQueue).omit({
