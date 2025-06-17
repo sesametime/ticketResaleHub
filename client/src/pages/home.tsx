@@ -191,22 +191,16 @@ export default function Home() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
-        {/* Admin Controls */}
-        {user?.isAdmin && activeSection === 'events' && (
-          <div className="mb-8 bg-blue-50 border-l-4 border-primary p-4 rounded-r-lg">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <Crown className="text-primary" />
-                <span className="font-medium text-primary">Panel de Administrador</span>
-              </div>
-              <Button 
-                onClick={() => openModal('createEvent')}
-                className="bg-primary hover:bg-blue-700 text-white"
-              >
-                <Ticket className="mr-2 h-4 w-4" />
-                Crear Evento
-              </Button>
-            </div>
+        {/* Create Event Button - Always Visible */}
+        {user?.isAdmin && (
+          <div className="mb-8 flex justify-end">
+            <Button 
+              onClick={() => openModal('createEvent')}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg shadow-md transition-colors"
+            >
+              <Ticket className="mr-2 h-4 w-4" />
+              Crear Evento
+            </Button>
           </div>
         )}
 
