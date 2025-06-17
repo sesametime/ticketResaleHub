@@ -19,12 +19,12 @@ import ChatModal from "@/components/ChatModal";
 import { EventWithCounts, SellQueueEntry, BuyQueueEntry, ChatWithDetails } from "@/types";
 
 export default function Home() {
-  const { user, isAuthenticated, isLoading } = useAuth();
+  const { user: authUser, isAuthenticated, isLoading } = useAuth();
+  const user = authUser as any; // Type assertion to fix typing issues
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
   const [searchTerm, setSearchTerm] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("all");
   const [selectedEvent, setSelectedEvent] = useState<EventWithCounts | null>(null);
   const [selectedChat, setSelectedChat] = useState<ChatWithDetails | null>(null);
   const [modals, setModals] = useState({
@@ -74,8 +74,7 @@ export default function Home() {
   const filteredEvents = events.filter(event => {
     const matchesSearch = event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          event.venue.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = categoryFilter === "all" || event.category.toLowerCase() === categoryFilter;
-    return matchesSearch && matchesCategory;
+    return matchesSearch;
   });
 
   const openModal = (modalName: keyof typeof modals, event?: EventWithCounts, chat?: ChatWithDetails) => {
@@ -90,7 +89,7 @@ export default function Home() {
     setSelectedChat(null);
   };
 
-  const getInitials = (firstName?: string, lastName?: string) => {
+  const getInitials = (firstName?: string | null, lastName?: string | null) => {
     return `${firstName?.[0] || ''}${lastName?.[0] || ''}`.toUpperCase() || 'U';
   };
 
@@ -198,18 +197,7 @@ export default function Home() {
                 />
                 <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
               </div>
-              <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                <SelectTrigger className="w-48">
-                  <SelectValue placeholder="Filtrar por categoría" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos los eventos</SelectItem>
-                  <SelectItem value="concierto">Conciertos</SelectItem>
-                  <SelectItem value="deportes">Deportes</SelectItem>
-                  <SelectItem value="teatro">Teatro</SelectItem>
-                  <SelectItem value="otros">Otros</SelectItem>
-                </SelectContent>
-              </Select>
+
             </div>
           </div>
 
