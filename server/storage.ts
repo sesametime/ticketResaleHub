@@ -251,10 +251,12 @@ export class DatabaseStorage implements IStorage {
   async deactivateSellQueueEntries(sellQueueIds: number[]): Promise<void> {
     if (sellQueueIds.length === 0) return;
     
+    // Use IN clause instead of ANY array syntax
+    const placeholders = sellQueueIds.map(() => '?').join(',');
     await db
       .update(sellQueue)
       .set({ isActive: false })
-      .where(sql`${sellQueue.id} = ANY(${sellQueueIds})`);
+      .where(sql`${sellQueue.id} IN (${sql.raw(sellQueueIds.join(','))})`);
   }
 
   async deactivateBuyQueueEntry(buyQueueId: number): Promise<void> {
