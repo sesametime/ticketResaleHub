@@ -192,17 +192,15 @@ export default function Home() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
         {/* Create Event Button - Always Visible */}
-        {user?.isAdmin && (
-          <div className="mb-8 flex justify-end">
-            <Button 
-              onClick={() => openModal('createEvent')}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg shadow-md transition-colors"
-            >
-              <Ticket className="mr-2 h-4 w-4" />
-              Crear Evento
-            </Button>
-          </div>
-        )}
+        <div className="mb-8 flex justify-end">
+          <Button 
+            onClick={() => openModal('createEvent')}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg shadow-md transition-colors"
+          >
+            <Ticket className="mr-2 h-4 w-4" />
+            Crear Evento
+          </Button>
+        </div>
 
         {/* Events Section */}
         {activeSection === 'events' && (

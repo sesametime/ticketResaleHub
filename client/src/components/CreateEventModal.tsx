@@ -164,7 +164,7 @@ export default function CreateEventModal({ open, onClose }: CreateEventModalProp
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-lg mx-auto my-8">
         <DialogHeader>
           <DialogTitle>Crear Nuevo Evento</DialogTitle>
         </DialogHeader>
