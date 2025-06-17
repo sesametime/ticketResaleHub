@@ -19,44 +19,22 @@ export default function EventCard({ event, onSell, onBuy }: EventCardProps) {
     });
   };
 
-  const getCategoryColor = (category: string) => {
-    switch (category.toLowerCase()) {
-      case 'concierto':
-        return 'bg-purple-100 text-purple-800';
-      case 'deportes':
-        return 'bg-green-100 text-green-800';
-      case 'teatro':
-        return 'bg-red-100 text-red-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
-    }
-  };
-
-  const getImageUrl = (category: string) => {
-    switch (category.toLowerCase()) {
-      case 'concierto':
-        return 'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=200';
-      case 'deportes':
-        return 'https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=200';
-      case 'teatro':
-        return 'https://images.unsplash.com/photo-1507924538820-ede94a04019d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=200';
-      default:
-        return 'https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=200';
-    }
+  const getImageUrl = () => {
+    return event.imageUrl || 'https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&h=200';
   };
 
   return (
     <Card className="overflow-hidden hover:shadow-md transition-shadow">
       <img 
-        src={event.imageUrl || getImageUrl(event.category)}
+        src={getImageUrl()}
         alt={event.title}
         className="w-full h-48 object-cover" 
       />
       
       <CardContent className="p-6">
         <div className="flex items-center justify-between mb-3">
-          <Badge className={getCategoryColor(event.category)}>
-            {event.category}
+          <Badge className="bg-blue-100 text-blue-800">
+            Evento
           </Badge>
           <span className="text-sm text-gray-500">
             {formatDate(event.date)}
@@ -76,9 +54,9 @@ export default function EventCard({ event, onSell, onBuy }: EventCardProps) {
             <span className="text-sm font-medium">{event.availableTickets} entradas</span>
             <span className="text-xs text-gray-500">disponibles</span>
           </div>
-          {event.priceMin && event.priceMax && (
+          {event.price && (
             <span className="text-lg font-semibold text-gray-900">
-              €{event.priceMin}-{event.priceMax}
+              €{event.price}
             </span>
           )}
         </div>
