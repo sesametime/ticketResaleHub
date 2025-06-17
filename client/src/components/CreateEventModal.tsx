@@ -12,6 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
+import { Upload, X, Image } from "lucide-react";
 
 const eventSchema = z.object({
   title: z.string().min(1, "El título es requerido"),
@@ -20,6 +21,7 @@ const eventSchema = z.object({
   date: z.string().min(1, "La fecha es requerida"),
   price: z.string().optional(),
   totalTickets: z.string().min(1, "El número total de entradas es requerido"),
+  imageUrl: z.string().optional(),
 });
 
 type EventFormData = z.infer<typeof eventSchema>;
@@ -32,6 +34,8 @@ interface CreateEventModalProps {
 export default function CreateEventModal({ open, onClose }: CreateEventModalProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string>("");
 
   const form = useForm<EventFormData>({
     resolver: zodResolver(eventSchema),
@@ -42,17 +46,49 @@ export default function CreateEventModal({ open, onClose }: CreateEventModalProp
       date: "",
       price: "",
       totalTickets: "",
+      imageUrl: "",
     },
   });
 
+  // Function to handle image file selection
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImageFile(file);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setImagePreview(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // Convert file to base64 string
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = error => reject(error);
+    });
+  };
+
   const createMutation = useMutation({
     mutationFn: async (data: EventFormData) => {
+      let imageUrl = data.imageUrl;
+      
+      // Upload image if file is selected
+      if (imageFile) {
+        imageUrl = await uploadImage(imageFile);
+      }
+      
       const eventData = {
         ...data,
         date: new Date(data.date).toISOString(),
         price: data.price ? parseFloat(data.price) : undefined,
         totalTickets: parseInt(data.totalTickets),
-        availableTickets: 0, // Start with 0, will increase as people join sell queue
+        availableTickets: 0,
+        imageUrl,
       };
       
       await apiRequest('POST', '/api/events', eventData);
@@ -64,6 +100,8 @@ export default function CreateEventModal({ open, onClose }: CreateEventModalProp
         description: "El evento ha sido creado exitosamente.",
       });
       form.reset();
+      setImageFile(null);
+      setImagePreview("");
       onClose();
     },
     onError: (error) => {
@@ -126,6 +164,53 @@ export default function CreateEventModal({ open, onClose }: CreateEventModalProp
                 </FormItem>
               )}
             />
+
+            {/* Image Upload Field */}
+            <div className="space-y-2">
+              <FormLabel>Imagen de portada (opcional)</FormLabel>
+              <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                {imagePreview ? (
+                  <div className="relative">
+                    <img
+                      src={imagePreview}
+                      alt="Preview"
+                      className="max-h-48 mx-auto rounded-lg object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setImagePreview("");
+                        setImageFile(null);
+                      }}
+                      className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                ) : (
+                  <div>
+                    <Image className="mx-auto h-12 w-12 text-gray-400 mb-2" />
+                    <div className="text-sm text-gray-600 mb-2">
+                      Arrastra una imagen o haz clic para seleccionar
+                    </div>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageChange}
+                      className="hidden"
+                      id="image-upload"
+                    />
+                    <label
+                      htmlFor="image-upload"
+                      className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 cursor-pointer"
+                    >
+                      <Upload className="mr-2 h-4 w-4" />
+                      Seleccionar imagen
+                    </label>
+                  </div>
+                )}
+              </div>
+            </div>
 
             <FormField
               control={form.control}
