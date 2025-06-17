@@ -208,12 +208,16 @@ export const insertSellQueueSchema = createInsertSchema(sellQueue).omit({
   id: true,
   position: true,
   createdAt: true,
+}).extend({
+  pricePerTicket: z.number().transform((num) => num.toString()),
 });
 
 export const insertBuyQueueSchema = createInsertSchema(buyQueue).omit({
   id: true,
   position: true,
   createdAt: true,
+}).extend({
+  maxPricePerTicket: z.number().transform((num) => num.toString()),
 });
 
 export const insertChatSchema = createInsertSchema(chats).omit({

@@ -193,7 +193,7 @@ export default function BuyTicketModal({ open, onClose, event }: BuyTicketModalP
               <Button
                 type="submit"
                 disabled={buyMutation.isPending}
-                className="flex-1 bg-primary hover:bg-blue-700 text-white"
+                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium"
               >
                 {buyMutation.isPending ? 'Añadiendo...' : 'Añadir a Lista de Compra'}
               </Button>

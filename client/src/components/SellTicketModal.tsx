@@ -192,7 +192,7 @@ export default function SellTicketModal({ open, onClose, event }: SellTicketModa
               <Button
                 type="submit"
                 disabled={sellMutation.isPending}
-                className="flex-1 bg-secondary hover:bg-green-600 text-white"
+                className="flex-1 bg-green-600 hover:bg-green-700 text-white font-medium"
               >
                 {sellMutation.isPending ? 'Añadiendo...' : 'Añadir a Lista de Venta'}
               </Button>
