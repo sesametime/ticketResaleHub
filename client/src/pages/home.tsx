@@ -319,7 +319,7 @@ export default function Home() {
         {activeSection === 'waiting-lists' && (
         <div className="mb-8">
           <h2 className="text-2xl font-semibold text-gray-900 mb-6">Mis Listas de Espera</h2>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
           
           {/* Selling Queue */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
