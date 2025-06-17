@@ -18,9 +18,7 @@ const eventSchema = z.object({
   description: z.string().optional(),
   venue: z.string().min(1, "El lugar es requerido"),
   date: z.string().min(1, "La fecha es requerida"),
-  category: z.string().min(1, "La categoría es requerida"),
-  priceMin: z.string().optional(),
-  priceMax: z.string().optional(),
+  price: z.string().optional(),
   totalTickets: z.string().min(1, "El número total de entradas es requerido"),
 });
 
@@ -42,9 +40,7 @@ export default function CreateEventModal({ open, onClose }: CreateEventModalProp
       description: "",
       venue: "",
       date: "",
-      category: "",
-      priceMin: "",
-      priceMax: "",
+      price: "",
       totalTickets: "",
     },
   });
@@ -54,8 +50,7 @@ export default function CreateEventModal({ open, onClose }: CreateEventModalProp
       const eventData = {
         ...data,
         date: new Date(data.date).toISOString(),
-        priceMin: data.priceMin ? parseFloat(data.priceMin) : undefined,
-        priceMax: data.priceMax ? parseFloat(data.priceMax) : undefined,
+        price: data.price ? parseFloat(data.price) : undefined,
         totalTickets: parseInt(data.totalTickets),
         availableTickets: 0, // Start with 0, will increase as people join sell queue
       };
@@ -162,57 +157,17 @@ export default function CreateEventModal({ open, onClose }: CreateEventModalProp
 
             <FormField
               control={form.control}
-              name="category"
+              name="price"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Categoría</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Seleccionar categoría" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="concierto">Concierto</SelectItem>
-                      <SelectItem value="deportes">Deportes</SelectItem>
-                      <SelectItem value="teatro">Teatro</SelectItem>
-                      <SelectItem value="otros">Otros</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <FormLabel>Precio de referencia (€)</FormLabel>
+                  <FormControl>
+                    <Input type="number" placeholder="100" {...field} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="priceMin"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Precio mínimo (€)</FormLabel>
-                    <FormControl>
-                      <Input type="number" placeholder="50" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="priceMax"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Precio máximo (€)</FormLabel>
-                    <FormControl>
-                      <Input type="number" placeholder="200" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
 
             <FormField
               control={form.control}

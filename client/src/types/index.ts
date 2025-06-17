@@ -4,10 +4,8 @@ export interface EventWithCounts {
   description?: string;
   venue: string;
   date: string;
-  category: string;
   imageUrl?: string;
-  priceMin?: string;
-  priceMax?: string;
+  price?: string;
   totalTickets: number;
   availableTickets: number;
   sellersCount: number;
