@@ -192,7 +192,7 @@ export default function Home() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
         {/* Create Event Button - Always Visible for Admins */}
-        {user?.email === 'pablomagub@gmail.com' && (
+        {user?.isAdmin && (
           <div className="mb-8 flex justify-end">
             <Button 
               onClick={() => openModal('createEvent')}
