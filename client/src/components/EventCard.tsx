@@ -79,7 +79,7 @@ export default function EventCard({ event, onSell, onBuy }: EventCardProps) {
         <div className="flex space-x-2">
           <Button 
             onClick={onSell}
-            className="flex-1 bg-secondary hover:bg-green-600 text-white"
+            className="flex-1 bg-green-600 hover:bg-green-700 text-white font-medium"
             size="sm"
           >
             <Users className="mr-1 h-4 w-4" />
@@ -87,7 +87,7 @@ export default function EventCard({ event, onSell, onBuy }: EventCardProps) {
           </Button>
           <Button 
             onClick={onBuy}
-            className="flex-1 bg-primary hover:bg-blue-700 text-white"
+            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium"
             size="sm"
           >
             <ShoppingCart className="mr-1 h-4 w-4" />
