@@ -195,6 +195,13 @@ export const insertEventSchema = createInsertSchema(events).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+  totalTickets: true,
+  availableTickets: true,
+}).extend({
+  date: z.string().transform((str) => new Date(str)),
+  price: z.number().optional(),
+  totalTickets: z.number(),
+  availableTickets: z.number().default(0),
 });
 
 export const insertSellQueueSchema = createInsertSchema(sellQueue).omit({
