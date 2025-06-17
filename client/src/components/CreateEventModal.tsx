@@ -54,12 +54,50 @@ export default function CreateEventModal({ open, onClose }: CreateEventModalProp
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setImageFile(file);
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        setImagePreview(e.target?.result as string);
-      };
-      reader.readAsDataURL(file);
+      processImageFile(file);
+    }
+  };
+
+  // Function to process and validate image file
+  const processImageFile = (file: File) => {
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Error",
+        description: "Por favor selecciona un archivo de imagen válido.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      toast({
+        title: "Error",
+        description: "La imagen es demasiado grande. Máximo 5MB.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setImageFile(file);
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setImagePreview(e.target?.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Handle drag and drop
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      processImageFile(file);
     }
   };
 
@@ -77,9 +115,9 @@ export default function CreateEventModal({ open, onClose }: CreateEventModalProp
     mutationFn: async (data: EventFormData) => {
       let imageUrl = data.imageUrl;
       
-      // Upload image if file is selected
+      // Convert image to base64 if file is selected
       if (imageFile) {
-        imageUrl = await uploadImage(imageFile);
+        imageUrl = await fileToBase64(imageFile);
       }
       
       const eventData = {
@@ -168,7 +206,11 @@ export default function CreateEventModal({ open, onClose }: CreateEventModalProp
             {/* Image Upload Field */}
             <div className="space-y-2">
               <FormLabel>Imagen de portada (opcional)</FormLabel>
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+              <div 
+                className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-gray-400 transition-colors"
+                onDragOver={handleDragOver}
+                onDrop={handleDrop}
+              >
                 {imagePreview ? (
                   <div className="relative">
                     <img
