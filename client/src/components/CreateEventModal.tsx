@@ -316,7 +316,8 @@ export default function CreateEventModal({ open, onClose }: CreateEventModalProp
               <Button
                 type="submit"
                 disabled={createMutation.isPending}
-                className="flex-1 bg-primary hover:bg-blue-700 text-white"
+                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+                data-testid="button-submit-event"
               >
                 {createMutation.isPending ? 'Creando...' : 'Crear Evento'}
               </Button>
