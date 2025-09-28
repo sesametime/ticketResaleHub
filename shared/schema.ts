@@ -208,8 +208,7 @@ export const insertSellQueueSchema = createInsertSchema(sellQueue).omit({
   id: true,
   position: true,
   createdAt: true,
-}).extend({
-  pricePerTicket: z.number().transform((num) => num.toString()),
+  pricePerTicket: true, // Price will be taken from the event
 });
 
 export const insertBuyQueueSchema = createInsertSchema(buyQueue).omit({

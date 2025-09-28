@@ -153,8 +153,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...req.body,
         userId,
       });
+      
+      // Get the event to use its price
+      const event = await storage.getEvent(sellData.eventId);
+      if (!event) {
+        return res.status(404).json({ message: "Event not found" });
+      }
+      
+      // Add the event's price to the sell data
+      const sellDataWithPrice = {
+        ...sellData,
+        pricePerTicket: event.price || "0",
+      };
 
-      const queueEntry = await storage.joinSellQueue(sellData);
+      const queueEntry = await storage.joinSellQueue(sellDataWithPrice);
       res.json(queueEntry);
     } catch (error) {
       console.error("Error joining sell queue:", error);

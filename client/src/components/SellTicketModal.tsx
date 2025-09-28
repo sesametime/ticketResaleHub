@@ -17,7 +17,6 @@ import { Info } from "lucide-react";
 
 const sellSchema = z.object({
   ticketCount: z.string().min(1, "Número de entradas requerido"),
-  pricePerTicket: z.string().min(1, "Precio por entrada requerido"),
   phone: z.string().min(1, "Número de teléfono requerido"),
 });
 
@@ -38,7 +37,6 @@ export default function SellTicketModal({ open, onClose, event }: SellTicketModa
     resolver: zodResolver(sellSchema),
     defaultValues: {
       ticketCount: "1",
-      pricePerTicket: "",
       phone: user?.phone || "",
     },
   });
@@ -50,7 +48,6 @@ export default function SellTicketModal({ open, onClose, event }: SellTicketModa
       const sellData = {
         eventId: event.id,
         ticketCount: parseInt(data.ticketCount),
-        pricePerTicket: parseFloat(data.pricePerTicket),
         phone: data.phone,
       };
       
@@ -130,25 +127,6 @@ export default function SellTicketModal({ open, onClose, event }: SellTicketModa
               )}
             />
 
-            <FormField
-              control={form.control}
-              name="pricePerTicket"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Precio por entrada (€)</FormLabel>
-                  <FormControl>
-                    <Input 
-                      type="number" 
-                      placeholder="120" 
-                      min="1" 
-                      step="0.01"
-                      {...field} 
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
 
             <FormField
               control={form.control}
