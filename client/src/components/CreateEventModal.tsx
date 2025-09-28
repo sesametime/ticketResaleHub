@@ -13,6 +13,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { Upload, X, Image } from "lucide-react";
+import cities from "../../../cities.json";
 
 const eventSchema = z.object({
   title: z.string().min(1, "El título es requerido"),
@@ -256,9 +257,20 @@ export default function CreateEventModal({ open, onClose }: CreateEventModalProp
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Lugar</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Ej: Estadio Santiago Bernabéu, Madrid" {...field} />
-                  </FormControl>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Seleccionar ciudad" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {cities.cities.map((city) => (
+                        <SelectItem key={city} value={city}>
+                          {city}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
