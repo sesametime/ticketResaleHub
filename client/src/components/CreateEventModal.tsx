@@ -283,9 +283,9 @@ export default function CreateEventModal({ open, onClose }: CreateEventModalProp
               name="price"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Precio de referencia (€)</FormLabel>
+                  <FormLabel>Precio</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="100" {...field} />
+                    <Input type="number" placeholder="12" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
